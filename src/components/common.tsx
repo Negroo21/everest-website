@@ -73,10 +73,13 @@ export function Footer() {
         <a className="footer-contact-item" href={`tel:${siteConfig.phone.replace(/ /g,'')}`}><span><Phone size={17}/></span><span><small>{ar.contact.call}</small><bdi>{siteConfig.phone}</bdi></span></a>
         <a className="footer-contact-item" href={`https://wa.me/${siteConfig.whatsapp.replace(/\D/g,'')}`}><span><MessageCircle size={17}/></span><span><small>{ar.contact.whatsapp}</small><bdi>{siteConfig.whatsapp}</bdi></span></a>
         <a className="footer-contact-item" href={`mailto:${siteConfig.email}`}><span><Mail size={17}/></span><span><small>{ar.contact.email}</small><bdi dir="ltr">{siteConfig.email}</bdi></span></a>
-        <div className="footer-contact-item footer-address"><span><MapPin size={17}/></span><span>{siteConfig.address}</span></div>
+        <a className="footer-contact-item footer-address" href={siteConfig.mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`${siteConfig.address} — عرض الموقع على خرائط Google`}><span><MapPin size={17}/></span><span>{siteConfig.address}</span></a>
       </div>
     </div>
-    <div className="wrap footer-bottom"><span>جميع الحقوق محفوظة لمؤسسة إيفرست كونستركشن للمقاولات العامة. © 2026</span></div>
+    <div className="wrap footer-bottom">
+      <span>جميع الحقوق محفوظة لمؤسسة إيڤرست كونستركشن للمقاولات العامة. © 2026</span>
+      <span className="footer-credit">صُمم بواسطة: <a href="https://linktr.ee/mostafanasserelnaggar" target="_blank" rel="noopener noreferrer">Mostafa EL-Naggar</a></span>
+    </div>
   </footer>
 }
 export function PageHero({ eyebrow, title, text, image, compact = false }: { eyebrow: string; title: string; text: string; image: string; compact?: boolean }) {

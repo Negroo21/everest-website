@@ -30,7 +30,7 @@ export const arabicContent = {
     footerContact: 'تواصل معنا',
     address: 'القصيم - عنيزة - طريق الشبيلي',
     footerSignoff: 'نبني للمستقبل.',
-    footerCopyright: 'جميع الحقوق محفوظة لمؤسسة إيفرست كونستركشن للمقاولات العامة.',
+    footerCopyright: 'جميع الحقوق محفوظة لمؤسسة إيڤرست كونستركشن للمقاولات العامة.',
   },
   servicesPage: {
     eyebrow: 'خدماتنا',
