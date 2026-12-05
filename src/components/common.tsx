@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowRight, Menu, X, ChevronRight, Phone, MessageCircle, Mail, MapPin } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, Menu, X, ChevronRight, Phone, MessageCircle, Mail, MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { navigation } from '../data/navigation'
 import { siteArabic as ar } from '../data/siteArabic'
@@ -8,6 +8,16 @@ import { siteConfig } from '../config/siteConfig'
 
 export function Button({ children, to, variant = 'dark', className = '' }: { children: React.ReactNode; to: string; variant?: 'dark'|'light'|'outline'; className?: string }) {
   return <Link to={to} className={`button button-${variant} ${className}`}>{children}<ArrowRight size={17}/></Link>
+}
+export function BackToTop() {
+  const [visible, setVisible] = useState(false), reduce = useReducedMotion()
+  useEffect(() => {
+    const update = () => setVisible(window.scrollY > 320)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+  return <button type="button" className={`back-to-top ${visible ? 'is-visible' : ''}`} onClick={() => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })} aria-label="العودة إلى أعلى الصفحة" aria-hidden={!visible} tabIndex={visible ? 0 : -1}><ArrowUp size={20} aria-hidden="true"/></button>
 }
 export function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   const reduce = useReducedMotion()

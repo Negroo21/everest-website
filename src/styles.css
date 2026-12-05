@@ -572,3 +572,32 @@ html[lang] .process-step > span {
 @media(min-width:641px){.home-hero .hero-actions{width:100%;direction:ltr!important;flex-direction:row!important;justify-content:flex-end!important}.home-hero .hero-actions>*{direction:rtl}}
 @media(max-width:480px){.home-hero .hero-actions{width:100%;max-width:none;flex-direction:row-reverse!important;align-items:center;gap:10px}.home-hero .hero-actions .button{width:auto;min-height:48px;padding-inline:14px;font-size:13px;gap:8px}.home-hero .hero-whatsapp{min-height:48px;padding-inline:12px;font-size:12px;gap:7px}.home-hero .hero-whatsapp svg{width:17px;height:17px}}
 @media(max-width:360px){.home-hero .hero-actions{gap:9px;flex-direction:column!important;align-items:stretch}.home-hero .hero-actions .button,.home-hero .hero-whatsapp{width:100%;min-height:46px}.home-hero .hero-actions .button{padding-inline:10px;font-size:12px}.home-hero .hero-whatsapp{font-size:12px}}
+
+
+/* Floating return-to-top control for all routes. */
+.back-to-top {
+  position: fixed;
+  z-index: 19;
+  inset-inline-start: 24px;
+  bottom: 24px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(185,154,85,.72);
+  border-radius: 50%;
+  background: rgba(16,43,78,.94);
+  color: var(--gold);
+  box-shadow: 0 8px 24px rgba(7,20,36,.22);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity .22s ease,visibility .22s ease,transform .22s var(--ease-premium),background .22s ease,color .22s ease,box-shadow .22s ease;
+}
+.back-to-top.is-visible { opacity: 1;visibility: visible;pointer-events: auto;transform: translateY(0); }
+.back-to-top:hover { background: var(--gold);color: var(--navy);box-shadow: 0 11px 28px rgba(7,20,36,.3);transform: translateY(-3px); }
+.back-to-top:focus-visible { outline: 3px solid #fff;outline-offset: 3px; }
+@media(max-width:640px){.back-to-top{inset-inline-start:16px;bottom:18px;width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
