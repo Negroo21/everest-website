@@ -560,3 +560,15 @@ html[lang] .process-step > span {
 .process-index { color: var(--gold); font-size: .9em; font-weight: 600; }
 .process-dash { width: 9px; height: 2px; flex: 0 0 9px; background: var(--gold); }
 .process-title { min-width: 0; white-space: nowrap; }
+
+/* Homepage Hero WhatsApp CTA and matched hover states. */
+.home-hero .hero-actions{flex-direction:row-reverse;flex-wrap:nowrap;align-items:center;gap:16px}
+.home-hero .hero-actions .button,.home-hero .hero-whatsapp{white-space:nowrap;flex:0 0 auto}
+.home-hero .hero-whatsapp{min-height:48px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--gold);border-radius:7px;background:linear-gradient(135deg,#c7a963 0%,#b99a55 100%);color:#102B4E;font-size:13px;font-weight:700;box-shadow:0 8px 22px rgba(4,15,28,.2);transition:transform .24s var(--ease-premium),background .24s ease,border-color .24s ease,color .24s ease,box-shadow .24s ease}
+.home-hero .hero-whatsapp svg{width:18px;height:18px;flex:none;fill:currentColor}
+.home-hero .hero-whatsapp:hover,.home-hero .hero-whatsapp:focus-visible{transform:translateY(-2px);background:#fff;border-color:#fff;color:var(--navy);box-shadow:0 12px 28px rgba(4,15,28,.3)}
+.home-hero .hero-whatsapp:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.home-hero .hero-actions>.button-light:hover,.home-hero .hero-actions>.button-light:focus-visible{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+@media(min-width:641px){.home-hero .hero-actions{width:100%;direction:ltr!important;flex-direction:row!important;justify-content:flex-end!important}.home-hero .hero-actions>*{direction:rtl}}
+@media(max-width:480px){.home-hero .hero-actions{width:100%;max-width:none;flex-direction:row-reverse!important;align-items:center;gap:10px}.home-hero .hero-actions .button{width:auto;min-height:48px;padding-inline:14px;font-size:13px;gap:8px}.home-hero .hero-whatsapp{min-height:48px;padding-inline:12px;font-size:12px;gap:7px}.home-hero .hero-whatsapp svg{width:17px;height:17px}}
+@media(max-width:360px){.home-hero .hero-actions{gap:9px;flex-direction:column!important;align-items:stretch}.home-hero .hero-actions .button,.home-hero .hero-whatsapp{width:100%;min-height:46px}.home-hero .hero-actions .button{padding-inline:10px;font-size:12px}.home-hero .hero-whatsapp{font-size:12px}}
