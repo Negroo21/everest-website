@@ -39,6 +39,10 @@ Images selected for page heroes and illustrations are grouped in `content.images
 
 The contact page provides direct phone, WhatsApp, email, office, and work-hours information, followed by the office map. It does not include a message form.
 
+## Appearance themes
+
+The site includes coordinated light and deep navy dark themes. Visitors can switch themes from the navigation bar; their choice is saved in local storage. On a first visit, the site follows the device color preference. Theme colors and component treatments are defined in `src/styles.css`, and the early theme initialization is in `index.html` to avoid showing the wrong theme during page load.
+
 ## Arabic and RTL readiness
 
 Page content is kept separate from layout components, making translation straightforward. For an Arabic version, provide translated content, set the document `lang="ar"` and `dir="rtl"`, and add direction-aware layout rules. No nonfunctional language switcher is included.

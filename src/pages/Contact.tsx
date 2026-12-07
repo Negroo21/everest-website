@@ -3,11 +3,12 @@ import { PageHero, Reveal } from '../components/common'
 import { siteConfig } from '../config/siteConfig'
 import { imageUrl } from '../data/services'
 import { content } from '../data/content'
-import { siteArabic as ar } from '../data/siteArabic'
+import { useLanguage } from '../i18n/LanguageContext'
 
 export default function Contact() {
   const whatsapp = siteConfig.whatsapp.replace(/\D/g, '')
-  const contact = ar.contact
+  const { copy } = useLanguage()
+  const contact = copy.contact
 
   return <>
     <PageHero eyebrow={contact.heroEyebrow} title={contact.heroTitle} text={contact.heroText} image={imageUrl(content.images.contactHero, 1800)} compact />
