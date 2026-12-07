@@ -924,20 +924,33 @@ html[dir="ltr"] .home-hero-en .hero-actions {
 html[dir="ltr"] .home-hero-en .hero-actions>* { direction: ltr; }
 @media (max-width: 600px) {
   html[dir="ltr"] .home-hero-en .hero-actions {
-    width: min(100%, 260px);
-    flex-direction: column !important;
-    align-items: stretch;
-    gap: 10px;
+    width: min(100%, 460px);
+    flex-direction: row !important;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: clamp(6px, 2vw, 10px);
   }
   html[dir="ltr"] .home-hero-en .hero-actions>.button,
   html[dir="ltr"] .home-hero-en .hero-actions>.hero-whatsapp {
-    width: 100%;
-    max-width: 100%;
-    min-height: 48px;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    min-height: 44px;
+    padding-inline: clamp(7px, 2.4vw, 13px);
+    gap: 6px;
+    font-size: clamp(10px, 3vw, 13px);
+    white-space: nowrap;
   }
+  html[dir="ltr"] .home-hero-en .hero-actions>.button svg,
+  html[dir="ltr"] .home-hero-en .hero-actions>.hero-whatsapp svg {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+  }
+  html[dir="ltr"] .home-hero-en h1 { font-size: clamp(40px, 10vw, 54px); line-height: 1.12; }
 }
 @media (max-width: 360px) {
-  html[dir="ltr"] .home-hero-en h1 { font-size: clamp(44px, 14vw, 50px); line-height: 1.18; }
   html[dir="ltr"] .home-hero-en h1 .hero-accent-pair { white-space: normal; }
 }
 
