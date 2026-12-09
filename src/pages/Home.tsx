@@ -5,7 +5,7 @@ import { arabicContent as data } from '../data/arabicContent'
 import { useLanguage } from '../i18n/LanguageContext'
 import { siteConfig } from '../config/siteConfig'
 import { Reveal, SectionHeading, Button, CTA } from '../components/common'
-import { ServiceCards } from '../components/sections'
+import { ServiceCards, ServicesSectionHeading } from '../components/sections'
 import { imageUrl, imageSrcSet } from '../data/services'
 import { MOTION, transition } from '../motion'
 
@@ -25,7 +25,7 @@ export default function Home(){
       <Reveal><div className="intro-photo"><img src={imageUrl(data.images.intro,1100)} srcSet={imageSrcSet(data.images.intro)} sizes="(max-width: 760px) calc(100vw - 40px), 50vw" alt={c.introAlt} loading="lazy" decoding="async"/></div></Reveal>
       <Reveal><div className="intro-copy"><SectionHeading eyebrow={c.introEyebrow} title={c.introTitle} text={c.introText}/><Link className="text-link" to="/about">{c.aboutLink}<ArrowRight size={15}/></Link></div></Reveal>
     </div></section>
-    <section className="section services-section home-services"><div className="wrap"><SectionHeading eyebrow={c.servicesEyebrow} title={c.servicesTitle} text={c.servicesText}/><ServiceCards compact/><div className="home-services-action"><Button to="/services">{c.allServices}</Button></div></div></section>
+    <section className="section services-section home-services"><div className="wrap"><ServicesSectionHeading eyebrow={c.servicesEyebrow} title={c.servicesTitle} text={c.servicesText}/><ServiceCards compact/><div className="home-services-action"><Button to="/services">{c.allServices}</Button></div></div></section>
     <CTA copy={c}/>
   </>
 }
