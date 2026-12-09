@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useReducedMotion } from 'framer-motion'
 import { Reveal, PageHero, CTA, SectionHeading } from '../components/common'
 import { ServiceCards } from '../components/sections'
 import { imageUrl, imageSrcSet } from '../data/services'
@@ -10,19 +9,19 @@ import { Check } from 'lucide-react'
 
 export default function Services(){
   const {copy,language}=useLanguage(),c=copy.services,digits=language==='ar'?['١','٢','٣','٤']:['1','2','3','4']
-  const location=useLocation(),reduce=useReducedMotion()
+  const location=useLocation()
   useEffect(()=>{
     if(!location.hash)return
     const id=decodeURIComponent(location.hash.slice(1))
     let frame=0,attempts=0
     const scrollToService=()=>{
       const target=document.getElementById(id)
-      if(target){target.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});return}
+      if(target){target.scrollIntoView({behavior:'instant',block:'start'});return}
       if(++attempts<30)frame=window.requestAnimationFrame(scrollToService)
     }
     frame=window.requestAnimationFrame(scrollToService)
     return()=>window.cancelAnimationFrame(frame)
-  },[location.hash,language,reduce])
+  },[location.hash,language])
   return <>
     <PageHero eyebrow={c.heroEyebrow} title={c.heroTitle} text={c.heroText} image={imageUrl(data.images.servicesHero,1800)}/>
     <section className="section services-intro"><div className="wrap"><SectionHeading eyebrow={c.introEyebrow} title={c.introTitle} text={c.introText} center/></div></section>
