@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Play } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { arabicContent as data } from '../data/arabicContent'
 import { useLanguage } from '../i18n/LanguageContext'
 import { siteConfig } from '../config/siteConfig'
@@ -34,12 +34,11 @@ export default function Home(){
 
 function ProjectVideoShowcase({ language, reduceMotion }: { language: 'ar' | 'en'; reduceMotion: boolean | null }) {
   const playerRef = useRef<HTMLIFrameElement>(null)
-  const [hasStarted, setHasStarted] = useState(false)
   const isArabic = language === 'ar'
 
   useEffect(() => {
     const player = playerRef.current
-    if (!hasStarted || !player || !('IntersectionObserver' in window)) return
+    if (!player || !('IntersectionObserver' in window)) return
 
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry || !entry.isIntersecting || entry.intersectionRatio < .27) {
@@ -49,7 +48,7 @@ function ProjectVideoShowcase({ language, reduceMotion }: { language: 'ar' | 'en
 
     observer.observe(player)
     return () => observer.disconnect()
-  }, [hasStarted])
+  }, [])
 
   return <section className="section video-showcase" aria-labelledby="project-video-title">
     <div className="wrap">
@@ -81,29 +80,16 @@ function ProjectVideoShowcase({ language, reduceMotion }: { language: 'ar' | 'en
         transition={transition(reduceMotion, MOTION.duration.reveal, 0.06)}
       >
         <div className="video-showcase-viewport">
-          {hasStarted ? <iframe
+          <iframe
             ref={playerRef}
             className="project-showcase-video"
-            src={`https://www.youtube-nocookie.com/embed/Fa90ENZ3lSw?autoplay=1&controls=1&enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`}
+            src={`https://www.youtube-nocookie.com/embed/Fa90ENZ3lSw?controls=1&enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`}
             title={isArabic ? 'فيديو من أعمال إيفرست التنفيذية' : 'Video of Everest construction work'}
+            loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
-          /> : <div className="project-showcase-poster-overlay">
-            <img
-              className="project-showcase-poster"
-              src={`${import.meta.env.BASE_URL}images/structural-works.webp`}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <button
-              className="project-showcase-play"
-              type="button"
-              onClick={() => setHasStarted(true)}
-              aria-label={isArabic ? 'تشغيل فيديو أعمالنا التنفيذية' : 'Play our project video'}
-            ><Play size={25} fill="currentColor" aria-hidden="true"/></button>
-          </div>}
+          />
         </div>
       </motion.div>
     </div>
