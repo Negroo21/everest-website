@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
@@ -26,72 +25,8 @@ export default function Home(){
       <Reveal><div className="intro-photo"><img src={imageUrl(data.images.intro,1100)} srcSet={imageSrcSet(data.images.intro)} sizes="(max-width: 760px) calc(100vw - 40px), 50vw" alt={c.introAlt} loading="lazy" decoding="async"/></div></Reveal>
       <Reveal><div className="intro-copy"><SectionHeading eyebrow={c.introEyebrow} title={c.introTitle} text={c.introText}/><Link className="text-link" to="/about">{c.aboutLink}<ArrowRight size={15}/></Link></div></Reveal>
     </div></section>
-    <ProjectVideoShowcase language={language} reduceMotion={reduce}/>
     <section className="section services-section home-services"><div className="wrap"><SectionHeading eyebrow={c.servicesEyebrow} title={c.servicesTitle} text={c.servicesText}/><ServiceCards compact/><div className="home-services-action"><Button to="/services">{c.allServices}</Button></div></div></section>
     <CTA copy={c}/>
   </>
 }
 
-function ProjectVideoShowcase({ language, reduceMotion }: { language: 'ar' | 'en'; reduceMotion: boolean | null }) {
-  const playerRef = useRef<HTMLIFrameElement>(null)
-  const isArabic = language === 'ar'
-
-  useEffect(() => {
-    const player = playerRef.current
-    if (!player || !('IntersectionObserver' in window)) return
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry || !entry.isIntersecting || entry.intersectionRatio < .27) {
-        player.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), 'https://www.youtube-nocookie.com')
-      }
-    }, { threshold: [0, .27] })
-
-    observer.observe(player)
-    return () => observer.disconnect()
-  }, [])
-
-  return <section className="section video-showcase" aria-labelledby="project-video-title">
-    <div className="wrap">
-      <motion.div
-        className="video-showcase-heading"
-        initial={reduceMotion ? false : { y: MOTION.distance.reveal }}
-        whileInView={{ y: 0 }}
-        viewport={{ once: true, amount: .25 }}
-        transition={transition(reduceMotion, MOTION.duration.reveal)}
-      >
-        <div className="video-showcase-copy">
-          <span className="video-showcase-label" dir={isArabic ? 'rtl' : 'ltr'} lang={isArabic ? 'ar' : 'en'}><span aria-hidden="true"/>{isArabic ? 'من قلب مواقع التنفيذ' : 'OUR PROJECTS IN ACTION'}</span>
-          <h2 id="project-video-title" lang={isArabic ? 'ar' : 'en'}>
-            {isArabic ? 'بعض النماذج من أعمالنا التنفيذية' : 'Selected Work from Our Projects'}
-          </h2>
-          <h3>{isArabic ? 'في مختلف المواقع' : 'Across Different Sites'}</h3>
-          <p>{isArabic
-            ? 'نستعرض لكم جانبًا من أعمالنا التنفيذية ومراحل الإنجاز في مختلف المواقع، حيث تلتقي الخبرة الهندسية بجودة التنفيذ والالتزام بأعلى معايير العمل.'
-            : 'A look at our work on site and the progress behind each project, where engineering experience meets quality execution and a commitment to high standards.'}</p>
-        </div>
-        <span className="video-showcase-rule" aria-hidden="true"/>
-      </motion.div>
-
-      <motion.div
-        className="video-showcase-frame"
-        initial={reduceMotion ? false : { y: MOTION.distance.reveal }}
-        whileInView={{ y: 0 }}
-        viewport={{ once: true, amount: .15 }}
-        transition={transition(reduceMotion, MOTION.duration.reveal, 0.06)}
-      >
-        <div className="video-showcase-viewport">
-          <iframe
-            ref={playerRef}
-            className="project-showcase-video"
-            src={`https://www.youtube-nocookie.com/embed/Fa90ENZ3lSw?controls=1&enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`}
-            title={isArabic ? 'فيديو من أعمال إيفرست التنفيذية' : 'Video of Everest construction work'}
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-          />
-        </div>
-      </motion.div>
-    </div>
-  </section>
-}
