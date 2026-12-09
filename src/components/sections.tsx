@@ -10,7 +10,56 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { Reveal, SectionHeading } from './common'
 import { MOTION } from '../motion'
 
-export function ServiceCards({ limit, compact = false }: { limit?: number; compact?: boolean }) { const {language}=useLanguage();return <div className="service-grid">{services.slice(0,limit ?? services.length).map((s,i)=>{const text=language==='ar'?s:serviceTranslations[i];return <Reveal key={s.id} delay={i*MOTION.stagger.cards}><Link id={compact ? undefined : s.id} to={compact ? `/services#${s.id}` : '/services'} className="service-card"><div className="service-image"><img src={imageUrl(s.image,800)} srcSet={imageSrcSet(s.image)} sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 1024px) 50vw, 33vw" alt={text.imageAlt} loading="lazy" decoding="async"/><span className="service-icon"><s.icon size={21}/></span></div><div className="service-copy"><h3>{text.title}</h3>{!compact&&<><p>{text.short}</p><p>{text.description}</p><ul className="service-features">{text.features.map(feature=><li key={feature}>{feature}</li>)}</ul></>}</div></Link></Reveal>})}</div> }
+export function ServiceCards({ limit, compact = false }: { limit?: number; compact?: boolean }) {
+  const { language } = useLanguage()
+
+  return (
+    <div className="service-grid">
+      {services.slice(0, limit ?? services.length).map((service, index) => {
+        const text = language === 'ar' ? service : serviceTranslations[index]
+        const content = (
+          <>
+            <div className="service-image">
+              <img
+                src={imageUrl(service.image, 800)}
+                srcSet={imageSrcSet(service.image)}
+                sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 1024px) 50vw, 33vw"
+                alt={text.imageAlt}
+                loading="lazy"
+                decoding="async"
+              />
+              <span className="service-icon"><service.icon size={21} /></span>
+            </div>
+            <div className="service-copy">
+              <h3>{text.title}</h3>
+              {!compact && <>
+                <p>{text.short}</p>
+                <p>{text.description}</p>
+                <ul className="service-features">
+                  {text.features.map(feature => <li key={feature}>{feature}</li>)}
+                </ul>
+              </>}
+            </div>
+          </>
+        )
+
+        return (
+          <Reveal key={service.id} delay={index * MOTION.stagger.cards}>
+            {compact ? (
+              <Link to={`/services#${service.id}`} className="service-card service-card-link">
+                {content}
+              </Link>
+            ) : (
+              <article id={service.id} className="service-card service-card-static">
+                {content}
+              </article>
+            )}
+          </Reveal>
+        )
+      })}
+    </div>
+  )
+}
 export function Stats() { const reduce=useReducedMotion(),{language}=useLanguage();const labels=language==='ar'?['مشروعات ومجالات متنوعة','عاماً من الخبرة','متخصصاً في فريق العمل','مؤشر رضا العملاء']:['Projects and sectors served','Years of experience','Skilled team members','Client satisfaction']; return <div className="stats-grid">{statistics.map((s,i)=><Reveal key={labels[i]}><div className="stat"><strong><Counter target={s.value} reduced={reduce}/>{s.suffix}</strong><span>{labels[i]}</span></div></Reveal>)}</div> }
 function Counter({target,reduced}:{target:number;reduced:boolean|null}){
   const node=useRef<HTMLSpanElement>(null),[value,setValue]=useState(target)
