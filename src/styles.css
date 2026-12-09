@@ -1285,3 +1285,20 @@ html[data-theme="dark"] .site-footer .footer-credit a:focus-visible { color: #f0
   .site-footer { background-image: linear-gradient(118deg, #fff, #f8fafc 54%, #f1f5fa); }
   html[data-theme="dark"] .site-footer { background-image: linear-gradient(120deg, #14233d, #0d172b 54%, #080f1f); }
 }
+
+/* Service details are display-only; keep linked anchors clear of the fixed header. */
+.services-detail .service-card-static { cursor: default; }
+.services-detail .service-card-static:hover {
+  transform: none !important;
+  box-shadow: 0 4px 18px rgba(11,31,56,.045) !important;
+  border-color: var(--border) !important;
+}
+.services-detail .service-card-static:hover .service-image img { transform: none !important; }
+html[data-theme="dark"] .services-detail .service-card-static:hover {
+  box-shadow: var(--card-shadow) !important;
+  border-color: var(--line) !important;
+}
+.services-detail .service-card[id] { scroll-margin-top: 100px; }
+@media (max-width: 640px) {
+  .services-detail .service-card[id] { scroll-margin-top: 88px; }
+}
