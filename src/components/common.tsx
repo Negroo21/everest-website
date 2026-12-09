@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { navigation } from '../data/navigation'
 import { siteConfig } from '../config/siteConfig'
 import { useLanguage } from '../i18n/LanguageContext'
+import { MOTION, transition } from '../motion'
 
 export function Button({ children, to, variant = 'dark', className = '' }: { children: React.ReactNode; to: string; variant?: 'dark'|'light'|'outline'; className?: string }) {
   return <Link to={to} className={`button button-${variant} ${className}`}>{children}<ArrowRight size={17}/></Link>
@@ -32,7 +33,8 @@ export function BackToTop() {
 export function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   const reduce = useReducedMotion()
   if (reduce) return <div className={className}>{children}</div>
-  return <motion.div className={className} initial={{ opacity: 0, y: 20, scale: .99 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: .16 }} transition={{ duration: .72, delay, ease: [.22,1,.36,1] }}>{children}</motion.div>
+  // Keep content visible before observers run; motion is a progressive enhancement.
+  return <motion.div className={className} initial={{ y: MOTION.distance.reveal }} whileInView={{ y: 0 }} viewport={{ once: true, amount: .16 }} transition={transition(reduce, MOTION.duration.reveal, delay)}>{children}</motion.div>
 }
 export function SectionHeading({ eyebrow, title, text, center = false }: { eyebrow: string; title: string; text?: string; center?: boolean }) {
   return <div className={`section-heading ${center ? 'center' : ''}`}><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{text && <p>{text}</p>}</div>
@@ -53,7 +55,7 @@ export function ThemeToggle() {
 
   return <button className={`theme-toggle ${dark ? 'is-dark' : 'is-light'}`} type="button" role="switch" aria-checked={dark} aria-label={language === 'ar' ? (dark ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن') : (dark ? 'Switch to light mode' : 'Switch to dark mode')} onClick={toggle}>
     <span className="theme-toggle-track" aria-hidden="true">
-      <motion.span className="theme-toggle-indicator" initial={false} animate={{ left: dark ? '50%' : '3px' }} transition={{ duration: reduce ? 0 : .32, ease: [.22, 1, .36, 1] }} whileTap={reduce ? undefined : { scale: .94 }}/>
+      <motion.span className="theme-toggle-indicator" initial={false} animate={{ left: dark ? '50%' : '3px' }} transition={transition(reduce, MOTION.duration.standard)} whileTap={reduce ? undefined : { scale: .97}}/>
       <span className="theme-toggle-segment theme-toggle-sun"><Sun size={15} strokeWidth={1.8}/></span>
       <span className="theme-toggle-segment theme-toggle-moon"><Moon size={15} strokeWidth={1.8}/></span>
     </span>
@@ -73,14 +75,14 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [open])
   return <header className={`navbar ${open ? 'menu-open' : ''}`}><div className="nav-inner wrap">
-    <Link className="brand" to="/" aria-label={`${copy.brand} — ${copy.nav[0]}`}><img className="brand-logo brand-logo-white" src={`${import.meta.env.BASE_URL}images/everest-logo-white.png`} alt="EVEREST CONSTRUCTION"/><img className="brand-logo brand-logo-color" src={`${import.meta.env.BASE_URL}images/everest-logo-color.png`} alt="EVEREST CONSTRUCTION"/></Link>
+    <a className="brand" href={import.meta.env.BASE_URL} aria-label={`${copy.brand} — ${copy.nav[0]}`}><img className="brand-logo brand-logo-white" src={`${import.meta.env.BASE_URL}images/everest-logo-white.webp`} alt="EVEREST CONSTRUCTION"/><img className="brand-logo brand-logo-color" src={`${import.meta.env.BASE_URL}images/everest-logo-color.webp`} alt="EVEREST CONSTRUCTION"/></a>
     <nav className="desktop-nav" aria-label={navLabel}>{navigation.map((n,i)=><NavLink key={n.to} to={n.to} end={n.to==='/'}>{copy.nav[i]}</NavLink>)}</nav>
     <div className="nav-controls">
-      <button className="language-toggle" type="button" onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')} aria-label={language === 'ar' ? 'تغيير اللغة إلى الإنجليزية' : 'Change language to Arabic'}>{language.toUpperCase()}</button>
+      <button className="language-toggle" type="button" onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')} aria-label={language === 'ar' ? `AR — تغيير اللغة إلى الإنجليزية` : 'EN — Change language to Arabic'}>{language.toUpperCase()}</button>
       <ThemeToggle/>
       <button className="menu-toggle" type="button" onClick={()=>setOpen(!open)} aria-label={open?(language==='ar'?'إغلاق القائمة':'Close menu'):(language==='ar'?'فتح القائمة':'Open menu')} aria-expanded={open} aria-controls="mobile-navigation">{open?<X/>:<Menu/>}</button>
     </div>
-  </div><AnimatePresence>{open&&<motion.div id="mobile-navigation" className="mobile-nav" initial={reduce?false:{opacity:0,y:-8}} animate={{opacity:1,y:0}} exit={reduce?undefined:{opacity:0,y:-8}} transition={{duration:reduce?0:.22,ease:[.22,1,.36,1]}}>{navigation.map((n,i)=><motion.div key={n.to} initial={reduce?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:reduce?0:.28,delay:reduce?0:i*.045,ease:[.22,1,.36,1]}}><NavLink to={n.to} end={n.to==='/'} onClick={()=>setOpen(false)}>{copy.nav[i]}<ChevronRight size={18}/></NavLink></motion.div>)}</motion.div>}</AnimatePresence></header>
+  </div><AnimatePresence>{open&&<motion.div id="mobile-navigation" className="mobile-nav" initial={reduce?false:{opacity:0,y:-8}} animate={{opacity:1,y:0}} exit={reduce?undefined:{opacity:0,y:-8}} transition={transition(reduce, MOTION.duration.standard)}>{navigation.map((n,i)=><motion.div key={n.to} initial={reduce?false:{opacity:0,y:5}} animate={{opacity:1,y:0}} transition={transition(reduce, MOTION.duration.standard, i*MOTION.stagger.navigation)}><NavLink to={n.to} end={n.to==='/'} onClick={()=>setOpen(false)}>{copy.nav[i]}<ChevronRight size={18}/></NavLink></motion.div>)}</motion.div>}</AnimatePresence></header>
 }
 export function Footer() {
   const { language, copy } = useLanguage()
@@ -93,11 +95,11 @@ export function Footer() {
     { name: 'X', href: 'https://x.com/everestc50571?s=11', icon: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L1.8 2h6.5l4.5 6.7L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg> },
   ]
   return <footer className="footer site-footer">
-    <div className="wrap footer-main-grid">
+    <Reveal className="wrap footer-main-grid">
       <section className="footer-brand-column" aria-label={copy.brand}>
         <Link className="footer-brand" to="/" aria-label={`${copy.brand} — ${copy.nav[0]}`}>
-          <img className="footer-logo-light" src={`${import.meta.env.BASE_URL}images/everest-logo-color.png`} alt="EVEREST CONSTRUCTION"/>
-          <img className="footer-logo-dark" src={`${import.meta.env.BASE_URL}images/everest-logo-white.png`} alt="" aria-hidden="true"/>
+          <img className="footer-logo-light" src={`${import.meta.env.BASE_URL}images/everest-logo-color.webp`} alt="EVEREST CONSTRUCTION"/>
+          <img className="footer-logo-dark" src={`${import.meta.env.BASE_URL}images/everest-logo-white.webp`} alt="" aria-hidden="true"/>
         </Link>
         <p className="footer-description">{copy.footer.description}</p>
         <div className="footer-socials" aria-label={language === 'ar' ? 'حسابات إيفرست على منصات التواصل الاجتماعي' : 'Everest social media accounts'}>
@@ -115,17 +117,17 @@ export function Footer() {
         <a className="footer-contact-item" href={`mailto:${siteConfig.email}`}><span className="footer-contact-icon"><Mail size={17}/></span><span><small>{copy.contact.email}</small><bdi dir="ltr">{siteConfig.email}</bdi></span></a>
         <a className="footer-contact-item footer-address" href={siteConfig.mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`${copy.contact.address} — ${language === 'ar' ? 'عرض الموقع على خرائط Google' : 'View on Google Maps'}`}><span className="footer-contact-icon"><MapPin size={17}/></span><span>{copy.contact.address}</span></a>
       </section>
-    </div>
-    <div className="wrap footer-bottom">
+    </Reveal>
+    <Reveal className="wrap footer-bottom">
       <span>{language === 'ar' ? `${copy.footer.copyright} © ${year}` : `© ${year} ${copy.footer.copyright}`}</span>
       <span className="footer-credit">{language === 'ar' ? 'صُمم بواسطة:' : 'Designed by:'} <a href="https://linktr.ee/mostafanasserelnaggar" target="_blank" rel="noopener noreferrer">Mostafa EL-Naggar</a></span>
-    </div>
+    </Reveal>
   </footer>
 }
 export function PageHero({ eyebrow, title, text, image, compact = false }: { eyebrow: string; title: string; text: string; image: string; compact?: boolean }) {
  const reduce = useReducedMotion()
  const { copy } = useLanguage()
- return <section className={`page-hero ${compact?'compact':''}`} style={{backgroundImage:`linear-gradient(270deg,rgba(11,31,56,.9),rgba(11,31,56,.42)),url(${image})`}}><motion.div className="wrap page-hero-content" initial={reduce?false:{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{duration:reduce?0:.7,ease:[.22,1,.36,1]}}><span className="eyebrow light-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p><div className="breadcrumb"><Link to="/">{copy.nav[0]}</Link><ChevronRight size={14}/><span>{eyebrow}</span></div></motion.div></section>
+ return <section className={`page-hero ${compact?'compact':''}`} style={{backgroundImage:`linear-gradient(270deg,rgba(11,31,56,.9),rgba(11,31,56,.42)),url(${image})`}}><motion.div className="wrap page-hero-content" initial={reduce?false:{opacity:1,y:MOTION.distance.reveal}} animate={{opacity:1,y:0}} transition={transition(reduce, MOTION.duration.hero)}><span className="eyebrow light-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p><div className="breadcrumb"><Link to="/">{copy.nav[0]}</Link><ChevronRight size={14}/><span>{eyebrow}</span></div></motion.div></section>
 }
 export function CTA({copy}:{copy?:{ctaEyebrow:string;ctaTitle:string;ctaText:string;ctaButton:string}}) { const {copy:siteCopy}=useLanguage(); const c=copy??siteCopy.home; return <section className="cta"><Reveal className="wrap"><div className="cta-inner"><div><span className="eyebrow light-eyebrow">{c.ctaEyebrow}</span><h2>{c.ctaTitle}</h2><p>{c.ctaText}</p></div><Button to="/contact" variant="light">{c.ctaButton}</Button></div></Reveal></section> }
 export function ScrollCue({label}:{label?:string}) { const {copy}=useLanguage(); return <a href="#intro" className="scroll-cue"><span>{label??copy.home.scroll}</span><ArrowDown size={15}/></a> }

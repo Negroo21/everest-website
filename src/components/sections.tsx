@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import { ArrowRight, Compass, DraftingCompass, ShieldCheck, TrendingUp } from 'lucide-react'
 import { services, imageUrl, imageSrcSet } from '../data/services'
 import { statistics } from '../data/statistics'
@@ -8,10 +8,30 @@ import { content } from '../data/content'
 import { serviceTranslations } from '../data/serviceTranslations'
 import { useLanguage } from '../i18n/LanguageContext'
 import { Reveal, SectionHeading } from './common'
+import { MOTION } from '../motion'
 
-export function ServiceCards({ limit, compact = false }: { limit?: number; compact?: boolean }) { const {language}=useLanguage();return <div className="service-grid">{services.slice(0,limit ?? services.length).map((s,i)=>{const text=language==='ar'?s:serviceTranslations[i];return <Reveal key={s.id} delay={i*.06}><Link id={compact ? undefined : s.id} to={compact ? `/services#${s.id}` : '/services'} className="service-card"><div className="service-image"><img src={imageUrl(s.image,800)} srcSet={imageSrcSet(s.image)} sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 1024px) 50vw, 33vw" alt={text.imageAlt} loading="lazy" decoding="async"/><span className="service-icon"><s.icon size={21}/></span></div><div className="service-copy"><h3>{text.title}</h3>{!compact&&<><p>{text.short}</p><p>{text.description}</p><ul className="service-features">{text.features.map(feature=><li key={feature}>{feature}</li>)}</ul></>}</div></Link></Reveal>})}</div> }
-export function Stats() { const reduce=useReducedMotion(),{language}=useLanguage();const labels=language==='ar'?['مشروعات ومجالات متنوعة','عاماً من الخبرة','متخصصاً في فريق العمل','مؤشر رضا العملاء']:['Projects and sectors served','Years of experience','Skilled team members','Client satisfaction']; return <div className="stats-grid">{statistics.map((s,i)=><Reveal key={labels[i]}><div className="stat"><strong><motion.span initial={{opacity:0}} whileInView={{opacity:1}} viewport={{once:true}}>{reduce?s.value:<Counter target={s.value}/>}</motion.span>{s.suffix}</strong><span>{labels[i]}</span></div></Reveal>)}</div> }
-function Counter({target}:{target:number}){const [value,setValue]=useState(0);useEffect(()=>{let start=0;const timer=window.setInterval(()=>{start+=Math.max(1,Math.ceil(target/35));if(start>=target){setValue(target);window.clearInterval(timer)}else setValue(start)},28);return()=>window.clearInterval(timer)},[target]);return <>{value}</>}
+export function ServiceCards({ limit, compact = false }: { limit?: number; compact?: boolean }) { const {language}=useLanguage();return <div className="service-grid">{services.slice(0,limit ?? services.length).map((s,i)=>{const text=language==='ar'?s:serviceTranslations[i];return <Reveal key={s.id} delay={i*MOTION.stagger.cards}><Link id={compact ? undefined : s.id} to={compact ? `/services#${s.id}` : '/services'} className="service-card"><div className="service-image"><img src={imageUrl(s.image,800)} srcSet={imageSrcSet(s.image)} sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 1024px) 50vw, 33vw" alt={text.imageAlt} loading="lazy" decoding="async"/><span className="service-icon"><s.icon size={21}/></span></div><div className="service-copy"><h3>{text.title}</h3>{!compact&&<><p>{text.short}</p><p>{text.description}</p><ul className="service-features">{text.features.map(feature=><li key={feature}>{feature}</li>)}</ul></>}</div></Link></Reveal>})}</div> }
+export function Stats() { const reduce=useReducedMotion(),{language}=useLanguage();const labels=language==='ar'?['مشروعات ومجالات متنوعة','عاماً من الخبرة','متخصصاً في فريق العمل','مؤشر رضا العملاء']:['Projects and sectors served','Years of experience','Skilled team members','Client satisfaction']; return <div className="stats-grid">{statistics.map((s,i)=><Reveal key={labels[i]}><div className="stat"><strong><Counter target={s.value} reduced={reduce}/>{s.suffix}</strong><span>{labels[i]}</span></div></Reveal>)}</div> }
+function Counter({target,reduced}:{target:number;reduced:boolean|null}){
+  const node=useRef<HTMLSpanElement>(null),[value,setValue]=useState(target)
+  useEffect(()=>{
+    const element=node.current
+    if(!element||reduced||!('IntersectionObserver' in window))return
+    let frame=0
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry?.isIntersecting)return
+      observer.disconnect()
+      const start=performance.now(),duration=900
+      let lastUpdate=start
+      setValue(0)
+      const tick=(now:number)=>{const progress=Math.min(1,(now-start)/duration);if(now-lastUpdate>=34||progress===1){setValue(Math.round(target*(1-Math.pow(1-progress,3))));lastUpdate=now}if(progress<1)frame=requestAnimationFrame(tick)}
+      frame=requestAnimationFrame(tick)
+    },{threshold:.3})
+    observer.observe(element)
+    return()=>{observer.disconnect();cancelAnimationFrame(frame)}
+  },[target,reduced])
+  return <span ref={node} aria-label={String(target)}>{value}</span>
+}
 const advantageIcons=[Compass,ShieldCheck,DraftingCompass,TrendingUp]
 export function Advantages({items}:{items?:{title:string;text:string}[]}){const {copy}=useLanguage();const list=items??copy.about.advantages;return <div className="advantage-grid">{list.map((a,i)=>{const Icon=advantageIcons[i];return <Reveal key={a.title} delay={i*.07}><div className="advantage"><span className="advantage-icon"><Icon size={23}/></span><h3>{a.title}</h3><p>{a.text}</p></div></Reveal>})}</div>}
 export function IntroSection(){const {copy}=useLanguage(),c=copy.home;return <section className="section intro-section" id="intro"><div className="wrap intro-grid"><Reveal><div className="intro-photo"><img src={imageUrl(content.images.intro,1100)} srcSet={imageSrcSet(content.images.intro)} sizes="(max-width: 760px) calc(100vw - 40px), 50vw" alt={c.introAlt} loading="lazy" decoding="async"/></div></Reveal><Reveal><div className="intro-copy"><SectionHeading eyebrow={c.introEyebrow} title={c.introTitle} text={c.introText}/><Link className="text-link" to="/about">{c.aboutLink} <ArrowRight size={15}/></Link></div></Reveal></div></section>}
