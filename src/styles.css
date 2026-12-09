@@ -242,7 +242,7 @@ html[dir="rtl"] .mobile-nav svg{transform:rotate(180deg)}
 .navbar .brand-logo-color{opacity:1}
 .navbar,.navbar{transition:background .32s ease,color .32s ease,box-shadow .32s ease,height .32s ease}
 .service-card,.project-card{border-radius:16px;overflow:hidden}
-.services-detail .service-card[id] { scroll-margin-top: 16px; }
+.services-detail .service-card[id] { scroll-margin-top: 100px; }
 .service-image,.project-image{border-radius:16px;overflow:hidden;aspect-ratio:1.45;height:auto}
 .service-image img,.project-image img{height:100%;border-radius:inherit;transition:transform .65s cubic-bezier(.2,.7,.2,1)}
 .service-card:hover .service-image img,.project-card:hover .project-image img{transform:scale(1.045)}
@@ -1286,7 +1286,8 @@ html[data-theme="dark"] .site-footer .footer-credit a:focus-visible { color: #f0
   html[data-theme="dark"] .site-footer { background-image: linear-gradient(120deg, #14233d, #0d172b 54%, #080f1f); }
 }
 
-/* Service details are display-only; keep linked anchors clear of the fixed header. */
+
+/* Service detail cards are informational and never present interactive hover states. */
 .services-detail .service-card-static { cursor: default; }
 .services-detail .service-card-static:hover {
   transform: none !important;
@@ -1298,7 +1299,45 @@ html[data-theme="dark"] .services-detail .service-card-static:hover {
   box-shadow: var(--card-shadow) !important;
   border-color: var(--line) !important;
 }
-.services-detail .service-card[id] { scroll-margin-top: 100px; }
+
+
+/* Keep the home sections balanced now that the video section is gone. */
+.intro-section + .home-services { padding-top: clamp(46px, 6vw, 72px); }
 @media (max-width: 640px) {
   .services-detail .service-card[id] { scroll-margin-top: 88px; }
+  .intro-section + .home-services { padding-top: 38px; }
 }
+
+/* Restrained interactions are reserved for the linked cards on Home. */
+.home-services .service-card-link {
+  transition: transform .32s cubic-bezier(.22,1,.36,1), box-shadow .32s cubic-bezier(.22,1,.36,1), border-color .32s ease;
+}
+.home-services .service-card-link .service-icon {
+  transition: transform .32s cubic-bezier(.22,1,.36,1), background-color .32s ease, color .32s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-services .service-card-link:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-soft);
+  }
+  .home-services .service-card-link:hover .service-icon { transform: translateY(-2px); }
+  .home-services .service-card-link:hover .service-image img { transform: none !important; }
+}
+.home-services .service-card-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.home-services .service-card-link:active {
+  transform: translateY(-1px);
+  transition-duration: .12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-services .service-card-link,
+  .home-services .service-card-link .service-icon {
+    transition: none !important;
+  }
+  .home-services .service-card-link:hover,
+  .home-services .service-card-link:active,
+  .home-services .service-card-link:hover .service-icon { transform: none !important; }
+}
+
