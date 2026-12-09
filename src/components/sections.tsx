@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Compass, DraftingCompass, ShieldCheck, TrendingUp } from 'lucide-react'
 import { services, imageUrl, imageSrcSet } from '../data/services'
 import { statistics } from '../data/statistics'
@@ -8,10 +8,11 @@ import { content } from '../data/content'
 import { serviceTranslations } from '../data/serviceTranslations'
 import { useLanguage } from '../i18n/LanguageContext'
 import { Reveal, SectionHeading } from './common'
-import { MOTION } from '../motion'
+import { MOTION, transition } from '../motion'
 
 export function ServiceCards({ limit, compact = false }: { limit?: number; compact?: boolean }) {
   const { language } = useLanguage()
+  const reduce = useReducedMotion()
 
   return (
     <div className="service-grid">
@@ -44,7 +45,13 @@ export function ServiceCards({ limit, compact = false }: { limit?: number; compa
         )
 
         return (
-          <Reveal key={service.id} delay={index * MOTION.stagger.cards}>
+          <motion.div
+            key={service.id}
+            initial={reduce ? false : { opacity: 0, y: MOTION.distance.reveal }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: .16 }}
+            transition={transition(reduce, MOTION.duration.reveal, index * MOTION.stagger.cards)}
+          >
             {compact ? (
               <Link to={`/services#${service.id}`} className="service-card service-card-link">
                 {content}
@@ -54,11 +61,23 @@ export function ServiceCards({ limit, compact = false }: { limit?: number; compa
                 {content}
               </article>
             )}
-          </Reveal>
+          </motion.div>
         )
       })}
     </div>
   )
+}
+
+export function ServicesSectionHeading({ eyebrow, title, text, center = false }: { eyebrow: string; title: string; text?: string; center?: boolean }) {
+  const reduce = useReducedMotion()
+  return <motion.div
+    initial={reduce ? false : { opacity: 0, y: MOTION.distance.reveal }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, amount: .35 }}
+    transition={transition(reduce, MOTION.duration.reveal)}
+  >
+    <SectionHeading eyebrow={eyebrow} title={title} text={text} center={center}/>
+  </motion.div>
 }
 export function Stats() { const reduce=useReducedMotion(),{language}=useLanguage();const labels=language==='ar'?['مشروعات ومجالات متنوعة','عاماً من الخبرة','متخصصاً في فريق العمل','مؤشر رضا العملاء']:['Projects and sectors served','Years of experience','Skilled team members','Client satisfaction']; return <div className="stats-grid">{statistics.map((s,i)=><Reveal key={labels[i]}><div className="stat"><strong><Counter target={s.value} reduced={reduce}/>{s.suffix}</strong><span>{labels[i]}</span></div></Reveal>)}</div> }
 function Counter({target,reduced}:{target:number;reduced:boolean|null}){
@@ -86,3 +105,4 @@ export function Advantages({items}:{items?:{title:string;text:string}[]}){const 
 export function IntroSection(){const {copy}=useLanguage(),c=copy.home;return <section className="section intro-section" id="intro"><div className="wrap intro-grid"><Reveal><div className="intro-photo"><img src={imageUrl(content.images.intro,1100)} srcSet={imageSrcSet(content.images.intro)} sizes="(max-width: 760px) calc(100vw - 40px), 50vw" alt={c.introAlt} loading="lazy" decoding="async"/></div></Reveal><Reveal><div className="intro-copy"><SectionHeading eyebrow={c.introEyebrow} title={c.introTitle} text={c.introText}/><Link className="text-link" to="/about">{c.aboutLink} <ArrowRight size={15}/></Link></div></Reveal></div></section>}
 export function ServicesSection({all=false}:{all?:boolean}){const {copy}=useLanguage(),c=copy.home,s=copy.services;return <section className="section services-section"><div className="wrap"><div className="section-top"><SectionHeading eyebrow={all?s.introEyebrow:c.servicesEyebrow} title={all?s.introTitle:c.servicesTitle} text={all?s.introText:c.servicesText}/>{!all&&<Link to="/services" className="text-link desktop-more">{c.allServices} <ArrowRight size={15}/></Link>}</div><ServiceCards limit={all?undefined:3} compact={!all}/></div></section>}
 export { SectionHeading }
+
