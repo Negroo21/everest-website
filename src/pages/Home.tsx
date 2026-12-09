@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Play } from 'lucide-react'
@@ -33,8 +33,23 @@ export default function Home(){
 }
 
 function ProjectVideoShowcase({ language, reduceMotion }: { language: 'ar' | 'en'; reduceMotion: boolean | null }) {
+  const playerRef = useRef<HTMLIFrameElement>(null)
   const [hasStarted, setHasStarted] = useState(false)
   const isArabic = language === 'ar'
+
+  useEffect(() => {
+    const player = playerRef.current
+    if (!hasStarted || !player || !('IntersectionObserver' in window)) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry || !entry.isIntersecting || entry.intersectionRatio < .27) {
+        player.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), 'https://www.youtube-nocookie.com')
+      }
+    }, { threshold: [0, .27] })
+
+    observer.observe(player)
+    return () => observer.disconnect()
+  }, [hasStarted])
 
   return <section className="section video-showcase" aria-labelledby="project-video-title">
     <div className="wrap">
@@ -67,10 +82,12 @@ function ProjectVideoShowcase({ language, reduceMotion }: { language: 'ar' | 'en
       >
         <div className="video-showcase-viewport">
           {hasStarted ? <iframe
+            ref={playerRef}
             className="project-showcase-video"
-            src="https://drive.google.com/file/d/18KomtIKrfLtQmYSxYjNWkzCwAJlnRy2a/preview?autoplay=1&rm=minimal&toolbar=0"
+            src={`https://www.youtube-nocookie.com/embed/Fa90ENZ3lSw?autoplay=1&controls=1&enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`}
             title={isArabic ? 'فيديو من أعمال إيفرست التنفيذية' : 'Video of Everest construction work'}
-            allow="autoplay; fullscreen"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
           /> : <div className="project-showcase-poster-overlay">
             <img
