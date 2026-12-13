@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowRight, ArrowUp, Menu, X, ChevronRight, Phone, MessageCircle, Mail, MapPin, Moon, Sun } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, Menu, X, ChevronRight, Phone, MessageCircle, Mail, MapPin, Moon, Sun, Monitor } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { navigation } from '../data/navigation'
 import { siteConfig } from '../config/siteConfig'
@@ -34,30 +34,91 @@ export function Reveal({ children, className = '', delay = 0 }: { children: Reac
   const reduce = useReducedMotion()
   if (reduce) return <div className={className}>{children}</div>
   // Keep content visible before observers run; motion is a progressive enhancement.
-  return <motion.div className={className} initial={{ y: MOTION.distance.reveal }} whileInView={{ y: 0 }} viewport={{ once: true, amount: .16 }} transition={transition(reduce, MOTION.duration.reveal, delay)}>{children}</motion.div>
+  return <motion.div className={className} initial={{ opacity: 0, y: MOTION.distance.reveal }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .16 }} transition={transition(reduce, MOTION.duration.reveal, delay)}>{children}</motion.div>
 }
 export function SectionHeading({ eyebrow, title, text, center = false }: { eyebrow: string; title: string; text?: string; center?: boolean }) {
-  return <div className={`section-heading ${center ? 'center' : ''}`}><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{text && <p>{text}</p>}</div>
+  const reduce = useReducedMotion()
+  return <motion.div className={`section-heading ${center ? 'center' : ''}`} initial={reduce ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .3 }} transition={transition(reduce, MOTION.duration.reveal)}><motion.span className="eyebrow" initial={reduce ? false : { opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={transition(reduce, MOTION.duration.reveal)}>{eyebrow}</motion.span><motion.h2 initial={reduce ? false : { opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={transition(reduce, MOTION.duration.reveal, .08)}>{title}</motion.h2>{text && <motion.p initial={reduce ? false : { opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={transition(reduce, MOTION.duration.reveal, .16)}>{text}</motion.p>}</motion.div>
 }
 export function ThemeToggle() {
+  const [preference, setPreference] = useState<'system' | 'light' | 'dark'>(() => {
+    const saved = document.documentElement.dataset.themePreference
+    return saved === 'light' || saved === 'dark' ? saved : 'system'
+  })
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
   const reduce = useReducedMotion()
   const { language } = useLanguage()
 
+  useEffect(() => {
+    const systemAppearance = window.matchMedia('(prefers-color-scheme: dark)')
+    const savedPreference = () => {
+      try { return window.localStorage.getItem('everest-theme') } catch { return null }
+    }
+    const applyTheme = (nextTheme: 'light' | 'dark') => {
+      document.documentElement.dataset.theme = nextTheme
+      document.documentElement.style.colorScheme = nextTheme
+      setDark(nextTheme === 'dark')
+    }
+    const syncSystemPreference = () => {
+      const saved = savedPreference()
+      if (saved === 'dark' || saved === 'light' || document.documentElement.dataset.themePreference !== 'system') return
+      const nextTheme = systemAppearance.matches ? 'dark' : 'light'
+      applyTheme(nextTheme)
+    }
+    const syncSavedPreference = (event: StorageEvent) => {
+      if (event.key !== 'everest-theme' && event.key !== null) return
+      const saved = savedPreference()
+      if (saved === 'dark' || saved === 'light') {
+        document.documentElement.dataset.themePreference = saved
+        setPreference(saved)
+        applyTheme(saved)
+      } else {
+        document.documentElement.dataset.themePreference = 'system'
+        setPreference('system')
+        applyTheme(systemAppearance.matches ? 'dark' : 'light')
+      }
+    }
+
+    syncSystemPreference()
+    window.addEventListener('storage', syncSavedPreference)
+    if (typeof systemAppearance.addEventListener === 'function') {
+      systemAppearance.addEventListener('change', syncSystemPreference)
+      return () => {
+        systemAppearance.removeEventListener('change', syncSystemPreference)
+        window.removeEventListener('storage', syncSavedPreference)
+      }
+    }
+    systemAppearance.addListener(syncSystemPreference)
+    return () => {
+      systemAppearance.removeListener(syncSystemPreference)
+      window.removeEventListener('storage', syncSavedPreference)
+    }
+  }, [])
+
   const toggle = () => {
-    const nextTheme = dark ? 'light' : 'dark'
+    const nextPreference = preference === 'system' ? (dark ? 'light' : 'dark') : preference === 'light' ? 'dark' : 'system'
+    const nextTheme = nextPreference === 'system'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : nextPreference
+    document.documentElement.dataset.themePreference = nextPreference
     document.documentElement.dataset.theme = nextTheme
     document.documentElement.style.colorScheme = nextTheme
-    try { window.localStorage.setItem('everest-theme', nextTheme) } catch { /* Storage may be unavailable in private browsing. */ }
-    try { document.cookie = `everest-theme=${nextTheme}; path=/; max-age=31536000; samesite=lax` } catch { /* Use the system preference if browser storage is disabled. */ }
+    try { window.localStorage.setItem('everest-theme', nextPreference) } catch { /* Keep the manual choice for this page session if storage is unavailable. */ }
+    try { document.cookie = 'everest-theme=; path=/; max-age=0; samesite=lax' } catch { /* The cookie is only removed for compatibility with older versions. */ }
+    setPreference(nextPreference)
     setDark(nextTheme === 'dark')
   }
 
-  return <button className={`theme-toggle ${dark ? 'is-dark' : 'is-light'}`} type="button" role="switch" aria-checked={dark} aria-label={language === 'ar' ? (dark ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن') : (dark ? 'Switch to light mode' : 'Switch to dark mode')} onClick={toggle}>
+  const modeName = preference === 'system' ? (language === 'ar' ? 'تلقائي' : 'System') : preference === 'dark' ? (language === 'ar' ? 'داكن' : 'Dark') : (language === 'ar' ? 'فاتح' : 'Light')
+  const nextModeName = preference === 'system'
+    ? (dark ? (language === 'ar' ? 'فاتح' : 'Light') : (language === 'ar' ? 'داكن' : 'Dark'))
+    : preference === 'light' ? (language === 'ar' ? 'داكن' : 'Dark') : (language === 'ar' ? 'تلقائي' : 'System')
+  return <button className={`theme-toggle ${preference === 'system' ? 'is-system' : dark ? 'is-dark' : 'is-light'}`} type="button" aria-label={language === 'ar' ? `المظهر الحالي: ${modeName}. التبديل إلى ${nextModeName}` : `Current theme: ${modeName}. Switch to ${nextModeName}`} title={language === 'ar' ? `المظهر: ${modeName}` : `Theme: ${modeName}`} onClick={toggle}>
     <span className="theme-toggle-track" aria-hidden="true">
-      <motion.span className="theme-toggle-indicator" initial={false} animate={{ left: dark ? '50%' : '3px' }} transition={transition(reduce, MOTION.duration.standard)} whileTap={reduce ? undefined : { scale: .97}}/>
+      <motion.span className="theme-toggle-indicator" initial={false} animate={{ left: preference === 'system' ? 'calc(33.333% + 1px)' : preference === 'dark' ? 'calc(66.666% - 3px)' : '3px' }} transition={transition(reduce, MOTION.duration.standard)} whileTap={reduce ? undefined : { scale: .97}}/>
       <span className="theme-toggle-segment theme-toggle-sun"><Sun size={15} strokeWidth={1.8}/></span>
       <span className="theme-toggle-segment theme-toggle-moon"><Moon size={15} strokeWidth={1.8}/></span>
+      <span className="theme-toggle-segment theme-toggle-system"><Monitor size={13} strokeWidth={1.8}/></span>
     </span>
   </button>
 }
@@ -127,7 +188,7 @@ export function Footer() {
 export function PageHero({ eyebrow, title, text, image, compact = false }: { eyebrow: string; title: string; text: string; image: string; compact?: boolean }) {
  const reduce = useReducedMotion()
  const { copy } = useLanguage()
- return <section className={`page-hero ${compact?'compact':''}`} style={{backgroundImage:`linear-gradient(270deg,rgba(11,31,56,.9),rgba(11,31,56,.42)),url(${image})`}}><motion.div className="wrap page-hero-content" initial={reduce?false:{opacity:1,y:MOTION.distance.reveal}} animate={{opacity:1,y:0}} transition={transition(reduce, MOTION.duration.hero)}><span className="eyebrow light-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p><div className="breadcrumb"><Link to="/">{copy.nav[0]}</Link><ChevronRight size={14}/><span>{eyebrow}</span></div></motion.div></section>
+ return <section className={`page-hero ${compact?'compact':''}`} style={{backgroundImage:`linear-gradient(270deg,rgba(11,31,56,.9),rgba(11,31,56,.42)),url(${image})`}}><motion.div className="wrap page-hero-content" initial={reduce?false:{opacity:0,y:MOTION.distance.reveal}} animate={{opacity:1,y:0}} transition={transition(reduce, MOTION.duration.hero)}><span className="eyebrow light-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p><div className="breadcrumb"><Link to="/">{copy.nav[0]}</Link><ChevronRight size={14}/><span>{eyebrow}</span></div></motion.div></section>
 }
 export function CTA({copy}:{copy?:{ctaEyebrow:string;ctaTitle:string;ctaText:string;ctaButton:string}}) { const {copy:siteCopy}=useLanguage(); const c=copy??siteCopy.home; return <section className="cta"><Reveal className="wrap"><div className="cta-inner"><div><span className="eyebrow light-eyebrow">{c.ctaEyebrow}</span><h2>{c.ctaTitle}</h2><p>{c.ctaText}</p></div><Button to="/contact" variant="light">{c.ctaButton}</Button></div></Reveal></section> }
-export function ScrollCue({label}:{label?:string}) { const {copy}=useLanguage(); return <a href="#intro" className="scroll-cue"><span>{label??copy.home.scroll}</span><ArrowDown size={15}/></a> }
+export function ScrollCue({label}:{label?:string}) { const {copy}=useLanguage(); return <Link to="/#intro" className="scroll-cue"><span>{label??copy.home.scroll}</span><ArrowDown size={15}/></Link> }
