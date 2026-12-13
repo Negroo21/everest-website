@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowRight, ArrowUp, Menu, X, ChevronRight, Phone, MessageCircle, Mail, MapPin, Moon, Sun, Monitor } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, Menu, X, ChevronRight, Phone, MessageCircle, Mail, MapPin, Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { navigation } from '../data/navigation'
 import { siteConfig } from '../config/siteConfig'
@@ -41,10 +41,6 @@ export function SectionHeading({ eyebrow, title, text, center = false }: { eyebr
   return <motion.div className={`section-heading ${center ? 'center' : ''}`} initial={reduce ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .3 }} transition={transition(reduce, MOTION.duration.reveal)}><motion.span className="eyebrow" initial={reduce ? false : { opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={transition(reduce, MOTION.duration.reveal)}>{eyebrow}</motion.span><motion.h2 initial={reduce ? false : { opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={transition(reduce, MOTION.duration.reveal, .08)}>{title}</motion.h2>{text && <motion.p initial={reduce ? false : { opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={transition(reduce, MOTION.duration.reveal, .16)}>{text}</motion.p>}</motion.div>
 }
 export function ThemeToggle() {
-  const [preference, setPreference] = useState<'system' | 'light' | 'dark'>(() => {
-    const saved = document.documentElement.dataset.themePreference
-    return saved === 'light' || saved === 'dark' ? saved : 'system'
-  })
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
   const reduce = useReducedMotion()
   const { language } = useLanguage()
@@ -70,11 +66,9 @@ export function ThemeToggle() {
       const saved = savedPreference()
       if (saved === 'dark' || saved === 'light') {
         document.documentElement.dataset.themePreference = saved
-        setPreference(saved)
         applyTheme(saved)
       } else {
         document.documentElement.dataset.themePreference = 'system'
-        setPreference('system')
         applyTheme(systemAppearance.matches ? 'dark' : 'light')
       }
     }
@@ -96,29 +90,22 @@ export function ThemeToggle() {
   }, [])
 
   const toggle = () => {
-    const nextPreference = preference === 'system' ? (dark ? 'light' : 'dark') : preference === 'light' ? 'dark' : 'system'
-    const nextTheme = nextPreference === 'system'
-      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-      : nextPreference
-    document.documentElement.dataset.themePreference = nextPreference
+    const nextTheme = dark ? 'light' : 'dark'
+    document.documentElement.dataset.themePreference = nextTheme
     document.documentElement.dataset.theme = nextTheme
     document.documentElement.style.colorScheme = nextTheme
-    try { window.localStorage.setItem('everest-theme', nextPreference) } catch { /* Keep the manual choice for this page session if storage is unavailable. */ }
+    try { window.localStorage.setItem('everest-theme', nextTheme) } catch { /* Keep the manual choice for this page session if storage is unavailable. */ }
     try { document.cookie = 'everest-theme=; path=/; max-age=0; samesite=lax' } catch { /* The cookie is only removed for compatibility with older versions. */ }
-    setPreference(nextPreference)
     setDark(nextTheme === 'dark')
   }
 
-  const modeName = preference === 'system' ? (language === 'ar' ? 'تلقائي' : 'System') : preference === 'dark' ? (language === 'ar' ? 'داكن' : 'Dark') : (language === 'ar' ? 'فاتح' : 'Light')
-  const nextModeName = preference === 'system'
-    ? (dark ? (language === 'ar' ? 'فاتح' : 'Light') : (language === 'ar' ? 'داكن' : 'Dark'))
-    : preference === 'light' ? (language === 'ar' ? 'داكن' : 'Dark') : (language === 'ar' ? 'تلقائي' : 'System')
-  return <button className={`theme-toggle ${preference === 'system' ? 'is-system' : dark ? 'is-dark' : 'is-light'}`} type="button" aria-label={language === 'ar' ? `المظهر الحالي: ${modeName}. التبديل إلى ${nextModeName}` : `Current theme: ${modeName}. Switch to ${nextModeName}`} title={language === 'ar' ? `المظهر: ${modeName}` : `Theme: ${modeName}`} onClick={toggle}>
+  const currentTheme = dark ? (language === 'ar' ? 'داكن' : 'Dark') : (language === 'ar' ? 'فاتح' : 'Light')
+  const nextTheme = dark ? (language === 'ar' ? 'فاتح' : 'Light') : (language === 'ar' ? 'داكن' : 'Dark')
+  return <button className={`theme-toggle ${dark ? 'is-dark' : 'is-light'}`} type="button" role="switch" aria-checked={dark} aria-label={language === 'ar' ? `المظهر الحالي: ${currentTheme}. التبديل إلى ${nextTheme}` : `Current theme: ${currentTheme}. Switch to ${nextTheme}`} title={language === 'ar' ? `المظهر: ${currentTheme}` : `Theme: ${currentTheme}`} onClick={toggle}>
     <span className="theme-toggle-track" aria-hidden="true">
-      <motion.span className="theme-toggle-indicator" initial={false} animate={{ left: preference === 'system' ? 'calc(33.333% + 1px)' : preference === 'dark' ? 'calc(66.666% - 3px)' : '3px' }} transition={transition(reduce, MOTION.duration.standard)} whileTap={reduce ? undefined : { scale: .97}}/>
+      <motion.span className="theme-toggle-indicator" initial={false} animate={{ left: dark ? 'calc(50% - 1px)' : '3px' }} transition={transition(reduce, MOTION.duration.standard)} whileTap={reduce ? undefined : { scale: .97}}/>
       <span className="theme-toggle-segment theme-toggle-sun"><Sun size={15} strokeWidth={1.8}/></span>
       <span className="theme-toggle-segment theme-toggle-moon"><Moon size={15} strokeWidth={1.8}/></span>
-      <span className="theme-toggle-segment theme-toggle-system"><Monitor size={13} strokeWidth={1.8}/></span>
     </span>
   </button>
 }

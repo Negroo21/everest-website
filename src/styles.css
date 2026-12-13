@@ -648,7 +648,7 @@ body, .navbar, .mobile-nav, .section, .service-card, .values-grid article,
 .theme-toggle-track {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   width: 100%;
   height: 100%;
@@ -660,7 +660,7 @@ body, .navbar, .mobile-nav, .section, .service-card, .values-grid article,
   top: 3px;
   bottom: 3px;
   left: 3px;
-  width: calc(33.333% - 2px);
+  width: calc(50% - 3px);
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 1px 4px rgba(16,43,78,.16), inset 0 0 0 1px rgba(16,43,78,.06);
@@ -678,7 +678,6 @@ body, .navbar, .mobile-nav, .section, .service-card, .values-grid article,
 }
 .theme-toggle.is-light .theme-toggle-sun { color: #b3944f; }
 .theme-toggle.is-dark .theme-toggle-moon { color: #f5f7fc; }
-.theme-toggle.is-system .theme-toggle-system { color: #b3944f; }
 .theme-toggle:active .theme-toggle-indicator { transform: scale(.94); }
 .theme-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
